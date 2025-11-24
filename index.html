@@ -1,0 +1,82 @@
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width; initial-scale=1; maximum-scale=1; user-scalable=0;"/>
+		<title data-t="page.title">Liturgical</title>
+		<link rel="icon" type="image/png" href="gfx/favicon128.png"/>
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400&display=swap" rel="stylesheet">
+		<link rel="stylesheet" href="/src/styles.css" />
+		<script type="module" src="/src/main.ts" defer></script>
+	</head>
+	<body>
+		<template id="template-rituals-placeholder">
+			<div class="rituals-placeholder">ритуалы не найдены</div>
+		</template>
+		<template id="template-ritual">
+			<details>
+				<summary></summary>
+				<div></div>
+			</details>
+		</template>
+		<template id="template-device">
+			<article class="device-card shadow">
+				<div class="device-title">
+					<h2></h2>
+					<button class="strip-defaults butt-on"><img src="/src/assets/rename.svg" /></button>
+					<button class="strip-defaults butt-on"><img src="/src/assets/delete.svg" /></button>
+				</div>
+				<div class="device-rituals-list"></div>
+				<hr/>
+				<details>
+					<summary>добавить ритуал</summary>
+					<div id="device-rituals-form">
+						<input type="text" data-id="name" class="strip-defaults input-outline text-input" placeholder="название ритуала"></input>
+						<textarea data-id="desc" class="strip-defaults input-outline text-input" placeholder="подробности"></textarea>
+						<div class="device-rituals-interval">
+							<span>каждые</span>
+							<input type="number" data-id="time" class="strip-defaults input-outline text-input" value="10"></input>
+							<span>дней</span>
+						</div>
+						<div>
+							<span>последняя служба</span>
+							<input type="date" data-id="from" class="strip-defaults input-outline date-input"></input>
+						</div>
+						<button class="strip-defaults butt-on">добавить</button>
+					</div>
+				</details>
+			</article>
+		</template>
+		<template id="template-schedule-day">
+			<div class="schedule-grid-day"></div>
+		</template>
+
+		<div class="container">
+			<h1>🕯️Liturgical</h1>
+			
+			<div class="tabs-selector">
+				<button data-tab="manage"   class="strip-defaults butt-on">редактировать</button>
+				<button data-tab="schedule" class="strip-defaults butt-on">расписание служб</button>
+				<button data-tab="settings" class="strip-defaults butt-on">настройки</button>
+			</div>
+
+			<rampike-tabs id="rp-tabs-side" tab="schedule">
+				<rampike-tab key="manage">
+					<article class="add-device-block shadow">
+						<input type="text" id="add-device-name" class="strip-defaults input-outline text-input" placeholder="название устройства"></input>
+						<button id="add-device-button" class="strip-defaults butt-on">добавить устройство</button>
+					</article>
+					<div class="devices-list"></div>
+				</rampike-tab>
+				<rampike-tab key="schedule"></rampike-tab>
+				<rampike-tab key="settings">
+					<button id="reschedule-button" class="strip-defaults butt-on">обновить уведомления</button>
+					<input type="text" id="notification-time" class="strip-defaults input-outline text-input" placeholder="время уведомлений (13:00)"></input>
+					<div id="scheduling-log" class="white-shown"></div>
+				</rampike-tab>
+			</rampike-tabs>
+		</div>
+	</body>
+</html>
