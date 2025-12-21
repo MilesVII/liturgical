@@ -136,6 +136,13 @@ ul {
 	list-style: disclosure-closed;
 }
 
+.row {
+	display: flex;
+	flex-flow: row wrap;
+	justify-content: start;
+	gap: 8px;
+}
+
 .tabs-selector {
 	display: flex;
 	flex-flow: row wrap;

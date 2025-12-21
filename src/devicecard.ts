@@ -7,22 +7,26 @@ export function addDevice(container: HTMLElement, device: Device, devices: Devic
 	const rename = (name: string) => {
 		device.name = name;
 		updateAll();
-	}
+	};
 	const remove = () => {
 		const index = devices.findIndex(d => d.id === device.id);
 		if (index === -1) return;
 		devices.splice(index, 1);
 		updateAll();
-	}
+	};
 	const addRitual = (ritual: Ritual) => {
 		device.rituals.push(ritual);
 		updateAll();
-	}
+	};
 	const removeRitual = (r: number) => {
 		device.rituals.splice(r, 1);
 		updateAll();
-	}
-	const root = renderDevice(device, rename, remove, addRitual, removeRitual)
+	};
+	const upDateRitual = (r: number, date: number) => {
+		device.rituals[r].from = date;
+		updateAll();
+	};
+	const root = renderDevice(device, rename, remove, addRitual, removeRitual, upDateRitual)
 	container.append(root)
 }
 
@@ -31,7 +35,8 @@ function renderDevice(
 	rename: (name: string) => void,
 	remove: () => void,
 	addRitual: (ritual: Ritual) => void,
-	removeRitual: (ritualIndex: number) => void
+	removeRitual: (ritualIndex: number) => void,
+	upDateRitual: (r: number, date: number) => void
 ) {
 	const template = document.querySelector<HTMLTemplateElement>("#template-device")!;
 	const node = fromTemplateFirst(template)!;
@@ -45,10 +50,16 @@ function renderDevice(
 		ritualsList.innerHTML = "";
 		if (params.rituals.length) {
 			params.rituals.forEach((ritual, i) => {
-				const r = ritualView(ritual, () => {
-					removeRitual(i);
-					root.rampike.render();
-				});
+				const r = ritualView(
+					ritual,
+					() => {
+						removeRitual(i);
+						root.rampike.render();
+					},
+					(date: number) => {
+						upDateRitual(i, date)
+					}
+				);
 				ritualsList.append(r);
 			})
 		} else {
@@ -113,32 +124,61 @@ function renderDevice(
 	return root;
 }
 
-function ritualView(ritual: Ritual, removeCB: () => void) {
-	const template = document.querySelector<HTMLTemplateElement>("template#template-ritual")!;
-	const ritualContainer = fromTemplateFirst(template)!;
-
-	ritualContainer.querySelector("summary")!.textContent = ritual.name;
-	const details = ritualContainer.querySelector("div")!;
-
-	details.append(
-		mudcrack({
-			tagName: "div",
-			className: "device-ritual-description",
-			contents: ritual.desc
-		}),
-		mudcrack({
-			tagName: "div",
-			contents: strings.ritualInterval(`${ritual.days}`)
-		}),
-		mudcrack({
-			tagName: "button",
-			className: "strip-defaults butt-on",
-			contents: "удалить",
-			events: {
-				"click": removeCB
-			}
-		})
-	);
-
-	return ritualContainer;
+function ritualView(ritual: Ritual, removeCB: () => void, upDate: (date: number) => void) {
+	const resetTimePicker = mudcrack({
+		tagName: "input",
+		className: "strip-defaults input-outline date-input",
+		attributes: {
+			type: "date",
+			value: timeToDateString(new Date())
+		}
+	});
+	return mudcrack({
+		tagName: "details",
+		contents: [
+			mudcrack({
+				tagName: "summary",
+				contents: ritual.name
+			}),
+			mudcrack({
+				tagName: "div",
+				contents: [
+					mudcrack({
+						tagName: "div",
+						className: "device-ritual-description",
+						contents: ritual.desc
+					}),
+					mudcrack({
+						tagName: "div",
+						contents: strings.ritualInterval(`${ritual.days}`)
+					}),
+					mudcrack({
+						tagName: "div",
+						className: "row",
+						contents: [
+							resetTimePicker,
+							mudcrack({
+								tagName: "button",
+								className: "strip-defaults butt-on",
+								contents: "обновить",
+								events: {
+									"click": () => {
+										upDate(dateStringToUnixMSTime(resetTimePicker.value));
+									}
+								}
+							})
+						]
+					}),
+					mudcrack({
+						tagName: "button",
+						className: "strip-defaults butt-on",
+						contents: "удалить",
+						events: {
+							"click": removeCB
+						}
+					})
+				]
+			})
+		]
+	});
 }
